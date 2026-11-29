@@ -20,6 +20,7 @@ public class Config {
     public boolean amosautorun = false;
     public boolean audio = false;
     public boolean smartkeyboard = false;
+    public boolean aspect65 = false;
     public boolean V64ena32=false;
    
     public final byte NONE = 0;

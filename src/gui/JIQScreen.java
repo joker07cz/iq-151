@@ -38,6 +38,18 @@ import machine.Iq;
 public class JIQScreen extends javax.swing.JPanel implements MouseMotionListener, MouseListener {
 
     private BufferedImage image;
+
+    // Pomer bodu 6:5: obraz 560 px siroky se vodorovne roztahne na 672 px (x1,2).
+    // Kazdy vystupni sloupec je vazeny prumer zdrojovych sloupcu, ktere pokryva
+    // (6 vystupnich = 5 zdrojovych), takze pixely nemaji nerovnomernou sirku.
+    private static final int SRC_W = 560;
+    private static final int OUT_W = SRC_W * 6 / 5; // 672
+    private boolean aspect65 = false;
+    private BufferedImage scaled;
+    private int[] srcRow = new int[SRC_W];
+    private int[] outRow = new int[OUT_W];
+    private final int[] wIdx = new int[OUT_W]; // index prvniho zdrojoveho sloupce
+    private final int[] wFirst = new int[OUT_W]; // vaha prvniho (z 5), zbytek ma druhy
     
     private AffineTransform tr;
     private AffineTransformOp trOp;
@@ -70,11 +82,62 @@ public class JIQScreen extends javax.swing.JPanel implements MouseMotionListener
         
         trOp = new AffineTransformOp(tr, rHints);
         
-        setMinimumSize(new Dimension(560, 544));
-        setMaximumSize(new Dimension(560, 544));
-        setPreferredSize(new Dimension(560, 544));
+        for (int x = 0; x < OUT_W; x++) {
+            int s0 = (5 * x) / 6;
+            wIdx[x] = s0;
+            wFirst[x] = Math.min(5 * x + 5, 6 * (s0 + 1)) - 5 * x;
+        }
+
+        setPanelSize();
 
     } // constructor
+
+    private void setPanelSize() {
+        Dimension d = new Dimension(aspect65 ? OUT_W : SRC_W, 544);
+        setMinimumSize(d);
+        setMaximumSize(d);
+        setPreferredSize(d);
+    }
+
+    public void setAspect65(boolean b) {
+        aspect65 = b;
+        setPanelSize();
+        revalidate();
+        repaint();
+    }
+
+    /** Prevod souradnice mysi (X) na souradnici zdrojoveho obrazu. */
+    private int toSrcX(int x) {
+        return aspect65 ? (x * 5) / 6 : x;
+    }
+
+    private void paintAspect(Graphics2D gc2) {
+        if (scaled == null) {
+            scaled = new BufferedImage(OUT_W, 544, BufferedImage.TYPE_INT_RGB);
+        }
+        int h = Math.min(image.getHeight(), 272);
+        for (int y = 0; y < h; y++) {
+            image.getRGB(0, y, SRC_W, 1, srcRow, 0, SRC_W);
+            for (int x = 0; x < OUT_W; x++) {
+                int s0 = wIdx[x];
+                int w0 = wFirst[x];
+                int p0 = srcRow[s0];
+                if (w0 == 5 || s0 + 1 >= SRC_W) {
+                    outRow[x] = p0;
+                } else {
+                    int p1 = srcRow[s0 + 1];
+                    int w1 = 5 - w0;
+                    int r = (((p0 >> 16) & 0xff) * w0 + ((p1 >> 16) & 0xff) * w1 + 2) / 5;
+                    int g = (((p0 >> 8) & 0xff) * w0 + ((p1 >> 8) & 0xff) * w1 + 2) / 5;
+                    int b = ((p0 & 0xff) * w0 + (p1 & 0xff) * w1 + 2) / 5;
+                    outRow[x] = (r << 16) | (g << 8) | b;
+                }
+            }
+            scaled.setRGB(0, 2 * y, OUT_W, 1, outRow, 0, OUT_W);
+            scaled.setRGB(0, 2 * y + 1, OUT_W, 1, outRow, 0, OUT_W);
+        }
+        gc2.drawImage(scaled, 0, 0, null);
+    }
 
     public void setImage(BufferedImage img) {
         image = img;
@@ -89,7 +152,11 @@ public class JIQScreen extends javax.swing.JPanel implements MouseMotionListener
         Graphics2D gc2 = (Graphics2D) gc;
 
         if (image != null) {
-            gc2.drawImage(image, trOp, 0, 0);
+            if (aspect65) {
+                paintAspect(gc2);
+            } else {
+                gc2.drawImage(image, trOp, 0, 0);
+            }
         }
         if (selection != null) {
             Graphics2D g2d = (Graphics2D) gc;
@@ -192,6 +259,10 @@ public class JIQScreen extends javax.swing.JPanel implements MouseMotionListener
           nCharSize=8; 
           nPg = 2;
          }       
+        // vyber je v souradnicich obrazovky, dale se pocita v souradnicich obrazu
+        int selLeft = toSrcX(selection.x);
+        int selRight = toSrcX(selection.x + selection.width);
+        selection = new Rectangle(selLeft, selection.y, selRight - selLeft, selection.height);
         int x1=(selection.x-nLeftBorderX)>0?(selection.x-nLeftBorderX):0;
         int y1=(selection.y-nTopBorderY)>0?(selection.y-nTopBorderY):0;
         int x2=((selection.x+selection.width)-nLeftBorderX)>0?((selection.x+selection.width)-nLeftBorderX):0;        

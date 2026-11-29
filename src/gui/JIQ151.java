@@ -716,6 +716,8 @@ public class JIQ151 extends javax.swing.JFrame {
         utils.Config.audio=cfg.getAudio();
         utils.Config.bDisc2=cfg.getDisc2();
         utils.Config.smartkeyboard=cfg.getSmartKbd();
+        utils.Config.aspect65=cfg.aspect65;
+        scr.setAspect65(cfg.aspect65);
               
         utils.Config.mem64=cfg.getMem64();
         utils.Config.video64=cfg.getVideo();
@@ -1334,6 +1336,7 @@ public class JIQ151 extends javax.swing.JFrame {
         m = new Iq();
         scr = new JIQScreen();
         scr.setMachine(m);
+        scr.setAspect65(utils.Config.aspect65);
         m.setScreen(scr);
         scr.setImage(m.getImage());
         deb=new Debugger(m);        

@@ -77,6 +77,7 @@ public class Settings extends javax.swing.JDialog {
          else {
             jAutorunAmos.setSelected(false);            
         }        
+        bAspect.setSelected(cf.aspect65);
         if (cf.audio) {
             bAudio.setSelected(true);
         }
@@ -182,6 +183,7 @@ public class Settings extends javax.swing.JDialog {
         bDisc2 = new javax.swing.JCheckBox();
         bOk = new javax.swing.JButton();
         bAudio = new javax.swing.JCheckBox();
+        bAspect = new javax.swing.JCheckBox();
         KeyPanel = new javax.swing.JPanel();
         jNormal = new javax.swing.JRadioButton();
         jSmart = new javax.swing.JRadioButton();
@@ -487,6 +489,14 @@ public class Settings extends javax.swing.JDialog {
             }
         });
 
+        bAspect.setText("Pixel aspect 6:5");
+        bAspect.setToolTipText("Stretch the picture horizontally by 1.2 like on a real IQ 151 monitor");
+        bAspect.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                bAspectItemStateChanged(evt);
+            }
+        });
+
         KeyPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Keyboard"));
 
         KeyboardGroup.add(jNormal);
@@ -545,6 +555,8 @@ public class Settings extends javax.swing.JDialog {
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(bAudio)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(bAspect)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(bOk))
                             .addGroup(jPanel1Layout.createSequentialGroup()
@@ -571,6 +583,7 @@ public class Settings extends javax.swing.JDialog {
                         .addGap(11, 11, 11)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(bAudio)
+                            .addComponent(bAspect)
                             .addComponent(bOk))))
                 .addContainerGap(74, Short.MAX_VALUE))
         );
@@ -646,6 +659,10 @@ public class Settings extends javax.swing.JDialog {
         ResetNeeded = true;
     }//GEN-LAST:event_bAudioItemStateChanged
 
+    private void bAspectItemStateChanged(java.awt.event.ItemEvent evt) {
+        cf.aspect65=bAspect.isSelected(); // jen zobrazeni, reset neni potreba
+    }
+
     private void jAutorunSDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jAutorunSDActionPerformed
         cf.sdromautorun=jAutorunSD.isSelected();
         ResetNeeded = true;
@@ -718,6 +735,7 @@ public class Settings extends javax.swing.JDialog {
     private javax.swing.JRadioButton b64KB;
     private javax.swing.JRadioButton bAmos;
     private javax.swing.JCheckBox bAudio;
+    private javax.swing.JCheckBox bAspect;
     private javax.swing.JRadioButton bBasic6;
     private javax.swing.JRadioButton bBasicG;
     private javax.swing.JRadioButton bCPMfel;

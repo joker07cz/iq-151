@@ -68,6 +68,8 @@ public class Config {
     public static boolean amosautorun = false;
     
     public static boolean smartkeyboard = false;
+    // zobrazeni s pomerem bodu 6:5 (vodorovne 1,2x)
+    public static boolean aspect65 = false;
 
     public static boolean speedScalesInt = false;
 
@@ -131,6 +133,7 @@ public class Config {
         
         prop.setProperty("SMARTKBD", String.valueOf(smartkeyboard));
         prop.setProperty("SPEEDINT", String.valueOf(speedScalesInt));
+        prop.setProperty("ASPECT65", String.valueOf(aspect65));
         
 
         String fileName = getMyPath() + "JIQ151.config";
@@ -237,5 +240,6 @@ public class Config {
         bFlop2Inserted=parseBooleanSafe(prop.getProperty("FLOP2INSERTED"), false);
         smartkeyboard=parseBooleanSafe(prop.getProperty("SMARTKBD"), false);        
         speedScalesInt=parseBooleanSafe(prop.getProperty("SPEEDINT"), false);
+        aspect65=parseBooleanSafe(prop.getProperty("ASPECT65"), false);
     }
 }
