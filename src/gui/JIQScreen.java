@@ -45,6 +45,11 @@ public class JIQScreen extends javax.swing.JPanel implements MouseMotionListener
     private static final int SRC_W = 560;
     private static final int OUT_W = SRC_W * 6 / 5; // 672
     private boolean aspect65 = false;
+
+    // Scanlines jako ve webulatoru: spodni polovina kazdeho obrazoveho radku
+    // (zde 2 px vysoky, tedy spodni 1 px) se ztmavi pruhlednou cernou.
+    private static final Color SCAN_COLOR = new Color(0, 0, 0, 166); // alfa 0,65
+    private boolean scanlines = false;
     private BufferedImage scaled;
     private int[] srcRow = new int[SRC_W];
     private int[] outRow = new int[OUT_W];
@@ -97,6 +102,11 @@ public class JIQScreen extends javax.swing.JPanel implements MouseMotionListener
         setMinimumSize(d);
         setMaximumSize(d);
         setPreferredSize(d);
+    }
+
+    public void setScanlines(boolean b) {
+        scanlines = b;
+        repaint();
     }
 
     public void setAspect65(boolean b) {
@@ -156,6 +166,13 @@ public class JIQScreen extends javax.swing.JPanel implements MouseMotionListener
                 paintAspect(gc2);
             } else {
                 gc2.drawImage(image, trOp, 0, 0);
+            }
+        }
+        if (scanlines && image != null) {
+            gc2.setColor(SCAN_COLOR);
+            int w = aspect65 ? OUT_W : SRC_W;
+            for (int y = 1; y < 544; y += 2) {
+                gc2.fillRect(0, y, w, 1);
             }
         }
         if (selection != null) {

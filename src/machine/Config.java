@@ -21,6 +21,7 @@ public class Config {
     public boolean audio = false;
     public boolean smartkeyboard = false;
     public boolean aspect65 = false;
+    public boolean scanlines = false;
     public boolean V64ena32=false;
    
     public final byte NONE = 0;

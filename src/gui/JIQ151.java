@@ -698,7 +698,7 @@ public class JIQ151 extends javax.swing.JFrame {
         m.stopEmulation();
         
         Settings set = new Settings();
-        set.setSize(new Dimension(455, 470));
+        set.setSize(new Dimension(455, 540));
         set.setLocationRelativeTo(this);
         set.showDialog(m.getConfig());
         if (set.isResetNeeded()) {
@@ -717,7 +717,9 @@ public class JIQ151 extends javax.swing.JFrame {
         utils.Config.bDisc2=cfg.getDisc2();
         utils.Config.smartkeyboard=cfg.getSmartKbd();
         utils.Config.aspect65=cfg.aspect65;
+        utils.Config.scanlines=cfg.scanlines;
         scr.setAspect65(cfg.aspect65);
+        scr.setScanlines(cfg.scanlines);
               
         utils.Config.mem64=cfg.getMem64();
         utils.Config.video64=cfg.getVideo();
@@ -1337,6 +1339,7 @@ public class JIQ151 extends javax.swing.JFrame {
         scr = new JIQScreen();
         scr.setMachine(m);
         scr.setAspect65(utils.Config.aspect65);
+        scr.setScanlines(utils.Config.scanlines);
         m.setScreen(scr);
         scr.setImage(m.getImage());
         deb=new Debugger(m);        

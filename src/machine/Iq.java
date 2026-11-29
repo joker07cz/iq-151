@@ -106,6 +106,7 @@ public class Iq extends Thread
         cfg.setDisc2(utils.Config.bDisc2);
         cfg.setSmartKbd(utils.Config.smartkeyboard);
         cfg.aspect65 = utils.Config.aspect65;
+        cfg.scanlines = utils.Config.scanlines;
         mem = new Memory(cfg);
         chars = mem.getChars();
         vm = mem.getVRam();

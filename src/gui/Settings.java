@@ -78,6 +78,7 @@ public class Settings extends javax.swing.JDialog {
             jAutorunAmos.setSelected(false);            
         }        
         bAspect.setSelected(cf.aspect65);
+        bScanlines.setSelected(cf.scanlines);
         if (cf.audio) {
             bAudio.setSelected(true);
         }
@@ -184,6 +185,8 @@ public class Settings extends javax.swing.JDialog {
         bOk = new javax.swing.JButton();
         bAudio = new javax.swing.JCheckBox();
         bAspect = new javax.swing.JCheckBox();
+        bScanlines = new javax.swing.JCheckBox();
+        DisplayPanel = new javax.swing.JPanel();
         KeyPanel = new javax.swing.JPanel();
         jNormal = new javax.swing.JRadioButton();
         jSmart = new javax.swing.JRadioButton();
@@ -497,6 +500,30 @@ public class Settings extends javax.swing.JDialog {
             }
         });
 
+        bScanlines.setText("Scanlines");
+        bScanlines.setToolTipText("Darken the lower half of every picture line");
+        bScanlines.addItemListener(new java.awt.event.ItemListener() {
+            public void itemStateChanged(java.awt.event.ItemEvent evt) {
+                bScanlinesItemStateChanged(evt);
+            }
+        });
+
+        DisplayPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Display"));
+        javax.swing.GroupLayout DisplayPanelLayout = new javax.swing.GroupLayout(DisplayPanel);
+        DisplayPanel.setLayout(DisplayPanelLayout);
+        DisplayPanelLayout.setHorizontalGroup(
+            DisplayPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(DisplayPanelLayout.createSequentialGroup()
+                .addComponent(bAspect)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(bScanlines))
+        );
+        DisplayPanelLayout.setVerticalGroup(
+            DisplayPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+            .addComponent(bAspect)
+            .addComponent(bScanlines)
+        );
+
         KeyPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Keyboard"));
 
         KeyboardGroup.add(jNormal);
@@ -555,12 +582,12 @@ public class Settings extends javax.swing.JDialog {
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addComponent(bAudio)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(bAspect)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(bOk))
                             .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(KeyPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(KeyPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(DisplayPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                                 .addGap(0, 0, Short.MAX_VALUE)))))
                 .addGap(66, 66, 66))
         );
@@ -580,10 +607,11 @@ public class Settings extends javax.swing.JDialog {
                     .addComponent(AuxPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(KeyPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(DisplayPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(11, 11, 11)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(bAudio)
-                            .addComponent(bAspect)
                             .addComponent(bOk))))
                 .addContainerGap(74, Short.MAX_VALUE))
         );
@@ -663,6 +691,10 @@ public class Settings extends javax.swing.JDialog {
         cf.aspect65=bAspect.isSelected(); // jen zobrazeni, reset neni potreba
     }
 
+    private void bScanlinesItemStateChanged(java.awt.event.ItemEvent evt) {
+        cf.scanlines=bScanlines.isSelected(); // jen zobrazeni, reset neni potreba
+    }
+
     private void jAutorunSDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jAutorunSDActionPerformed
         cf.sdromautorun=jAutorunSD.isSelected();
         ResetNeeded = true;
@@ -736,6 +768,8 @@ public class Settings extends javax.swing.JDialog {
     private javax.swing.JRadioButton bAmos;
     private javax.swing.JCheckBox bAudio;
     private javax.swing.JCheckBox bAspect;
+    private javax.swing.JCheckBox bScanlines;
+    private javax.swing.JPanel DisplayPanel;
     private javax.swing.JRadioButton bBasic6;
     private javax.swing.JRadioButton bBasicG;
     private javax.swing.JRadioButton bCPMfel;
