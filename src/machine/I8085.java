@@ -13,6 +13,11 @@ public class I8085 {
     private final MemIoOps MemIoImpl;
     private final NotifyOps NotifyImpl;
     public boolean bMemBP = false;
+    /** Pocet provedenych instrukci (iteraci smycky s decodeOpcode), vcetne iterace
+     *  s potvrzenim preruseni. Zaklad pro zaznam a prehravani cinnosti. */
+    public long instrCount = 0;
+    /** Horni mez instrCount pro execute(): prehravani zaznamu s ni konci presne na hranici framu. */
+    public long instrLimit = Long.MAX_VALUE;
     private int opCode;
     long nStartAudioTStates=0;
     public long nAudioStatesNextCycleCorrection=0;
@@ -742,6 +747,7 @@ public class I8085 {
         }
 
         decodeOpcode(opCode);
+        instrCount++;
 
         if (pendingEI && opCode != 0xFB) {
             pendingEI = false;
@@ -757,7 +763,7 @@ public class I8085 {
     public final void execute(long statesLimit) {
         bMemBP = false;
         Sound.nDecrementSampleStates +=nAudioStatesNextCycleCorrection;
-        while (clock.getTstates() < statesLimit) {
+        while (clock.getTstates() < statesLimit && instrCount < instrLimit) {
                     
             if (activeTRAP) {
                 activeTRAP = false;
@@ -852,6 +858,7 @@ if (bStartWrite) {
             }
 
             decodeOpcode(opCode);
+            instrCount++;
             //pokud se objevil memory breakpoint tak vyskoc
             if (bMemBP) {
                 break;
@@ -887,7 +894,7 @@ if (bStartWrite) {
             }
         } // while
 
-        nAudioStatesNextCycleCorrection=clock.getTstates()-statesLimit;
+        nAudioStatesNextCycleCorrection = Math.max(0, clock.getTstates() - statesLimit);
 
     }
 

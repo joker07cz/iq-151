@@ -352,6 +352,20 @@ public final class Memory {
         }    
     }
     
+    /** CRC32 vsech ROM (monitory, hlavni moduly, znakova sada). Identifikuje sadu ROM,
+     *  se kterou byl porizen zaznam cinnosti; ROM se muze nacitat i z externich souboru. */
+    public long romChecksum() {
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        byte[][][] sets = {Chars, MonStd, MonDis, MonKom, MonFel, Basic6, BasicG, BasicG2,
+            Pascal, Pascal1, Assembler, Disc2};
+        for (byte[][] set : sets) {
+            for (byte[] page : set) {
+                crc.update(page, 0, page.length);
+            }
+        }
+        return crc.getValue();
+    }
+
     public int getAmosBank() {
         return amosBank;
     }

@@ -157,7 +157,7 @@ public final class Keyboard implements KeyListener {
                 machine.Reset(false);
                 break;
             case KeyEvent.VK_F6:        // BR - F6
-                ic.assertInt(5);
+                machine.requestBreak();
                 break;
             case KeyEvent.VK_SHIFT:     // SH
                 shift = true;
@@ -1278,7 +1278,7 @@ public final class Keyboard implements KeyListener {
                 machine.Reset(false);
                 break;
             case KeyEvent.VK_F6:        // BR - F6
-                ic.assertInt(5);
+                machine.requestBreak();
                 break;
 
             case KeyEvent.VK_SHIFT:     // SH

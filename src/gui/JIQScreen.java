@@ -80,6 +80,18 @@ public class JIQScreen extends javax.swing.JPanel implements MouseMotionListener
         image = img;
     } // setImage
        
+    // Prekryv (odpocet po rewindu): ztmaveni obrazovky 33 %, zluta cisla 50 % kryti
+    private static final int OVERLAY_DIM_ALPHA = 84;    // 33 % z 255
+    private static final int OVERLAY_TEXT_ALPHA = 128;  // 50 % z 255
+
+    private String overlayText = null;
+
+    /** Velky text pres obrazovku (napr. odpocet po rewindu); null = bez textu. */
+    public void setOverlay(String text) {
+        overlayText = text;
+        repaint();
+    }
+
     public void setMachine(Iq inM) {
         m=inM;
     }
@@ -95,6 +107,20 @@ public class JIQScreen extends javax.swing.JPanel implements MouseMotionListener
             Graphics2D g2d = (Graphics2D) gc;
             g2d.setColor(new Color(0, 0x78, 0xD7));
             g2d.draw(selection);
+        }
+        if (overlayText != null) {
+            gc2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            gc2.setColor(new Color(0, 0, 0, OVERLAY_DIM_ALPHA));
+            gc2.fillRect(0, 0, getWidth(), getHeight());
+            java.awt.Font font = new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 200);
+            gc2.setFont(font);
+            java.awt.FontMetrics fm = gc2.getFontMetrics();
+            int x = (getWidth() - fm.stringWidth(overlayText)) / 2;
+            int y = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+            gc2.setColor(new Color(0, 0, 0, OVERLAY_TEXT_ALPHA));
+            gc2.drawString(overlayText, x + 4, y + 4);
+            gc2.setColor(new Color(255, 255, 0, OVERLAY_TEXT_ALPHA));
+            gc2.drawString(overlayText, x, y);
         }
 
     } // paintComponent

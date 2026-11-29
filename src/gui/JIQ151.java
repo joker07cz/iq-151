@@ -674,6 +674,7 @@ public class JIQ151 extends javax.swing.JFrame {
     }//GEN-LAST:event_mSaveActionPerformed
 
     private void mExitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_mExitActionPerformed
+        m.shutdownCleanup();
         if(m.getSDRom()!=null){
             m.getSDRom().stopThread();
         }
@@ -705,6 +706,7 @@ public class JIQ151 extends javax.swing.JFrame {
             m.Reset(false);
             m.clearScreen();
         }
+        m.applyAudioConfig();
         Config cfg=m.getConfig();
         utils.Config.mainmodule=cfg.getMain();
         utils.Config.monitor=cfg.getMonitor();
@@ -896,6 +898,10 @@ public class JIQ151 extends javax.swing.JFrame {
     private final javax.swing.JMenuItem jSaveSnapshot = new javax.swing.JMenuItem();
     private final javax.swing.JMenuItem jQuickSave = new javax.swing.JMenuItem();
     private final javax.swing.JMenuItem jQuickLoad = new javax.swing.JMenuItem();
+    private final javax.swing.JMenuItem jRecord = new javax.swing.JMenuItem();
+    private final javax.swing.JMenuItem jPlay = new javax.swing.JMenuItem();
+    private final javax.swing.JMenuItem jRewind5 = new javax.swing.JMenuItem();
+    private final javax.swing.JMenuItem jRewindMore = new javax.swing.JMenuItem();
 
     private void initSnapshotMenu() {
         // Klavesnice IQ 151 obsazuje F1-F7 a F12, F7 uz ma navic menu Reset.
@@ -938,6 +944,60 @@ public class JIQ151 extends javax.swing.JFrame {
             }
         });
 
+        jRecord.setText("Start recording...");
+        jRecord.setToolTipText("Zaznamená činnost (klávesy, přerušení) do souboru .iqr");
+        jRecord.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evt) {
+                jRecordActionPerformed(evt);
+            }
+        });
+
+        jPlay.setText("Play recording...");
+        jPlay.setToolTipText("Přehraje záznam .iqr (klávesnice a periferie se nepoužijí)");
+        jPlay.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evt) {
+                jPlayActionPerformed(evt);
+            }
+        });
+        jRewind5.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_BACK_SPACE, java.awt.event.InputEvent.CTRL_DOWN_MASK));
+        jRewind5.setText("Rewind recording 5 s");
+        jRewind5.setToolTipText("Vrátí stroj i záznam o 5 s zpět, odpočítá 3-2-1 a pokračuje; záznam pokračuje od tohoto místa");
+        jRewind5.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evt) {
+                rewindRecording(5, true);
+            }
+        });
+        jRewindMore.setText("Rewind recording...");
+        jRewindMore.setToolTipText("Vrátí stroj i záznam o zvolený počet sekund zpět a pozastaví emulaci");
+        jRewindMore.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent evt) {
+                jRewindMoreActionPerformed(evt);
+            }
+        });
+        jMenu1.addMenuListener(new javax.swing.event.MenuListener() {
+            @Override
+            public void menuSelected(javax.swing.event.MenuEvent e) {
+                jPlay.setText(m.isPlaying() ? "Stop playback" : "Play recording...");
+                jRecord.setText(m.isRecording() ? "Stop recording" : "Start recording...");
+                jPlay.setEnabled(!m.isRecording());
+                jRecord.setEnabled(!m.isPlaying());
+                jRewind5.setEnabled(m.isRecording());
+                jRewindMore.setEnabled(m.isRecording());
+            }
+
+            @Override
+            public void menuDeselected(javax.swing.event.MenuEvent e) {
+            }
+
+            @Override
+            public void menuCanceled(javax.swing.event.MenuEvent e) {
+            }
+        });
+
         // vlozit nad screenshot, tedy pred posledni separator a Exit
         int pos = jMenu1.getMenuComponentCount();
         for (int i = 0; i < jMenu1.getMenuComponentCount(); i++) {
@@ -947,6 +1007,11 @@ public class JIQ151 extends javax.swing.JFrame {
             }
         }
         jMenu1.insertSeparator(pos);     // oddeli Screenshot
+        jMenu1.insert(jPlay, pos);
+        jMenu1.insert(jRewindMore, pos);
+        jMenu1.insert(jRewind5, pos);
+        jMenu1.insert(jRecord, pos);
+        jMenu1.insertSeparator(pos);
         jMenu1.insert(jQuickLoad, pos);
         jMenu1.insert(jQuickSave, pos);
         jMenu1.insert(jLoadSnapshot, pos);
@@ -1022,6 +1087,169 @@ public class JIQ151 extends javax.swing.JFrame {
         }
 
         if (!pau) {
+            m.startEmulation();
+        }
+    }
+
+    private void jRecordActionPerformed(java.awt.event.ActionEvent evt) {
+        boolean pau = m.isPaused();
+        m.stopEmulation();
+
+        if (m.isRecording()) {
+            if (!m.stopRecording()) {
+                JOptionPane.showMessageDialog(this, m.getLastRecordingError(),
+                        "Záznam", JOptionPane.ERROR_MESSAGE);
+            }
+            jRecord.setText("Start recording...");
+        } else {
+            fc.setDialogTitle("Start recording");
+            utils.Config.LoadConfig();
+            fc.setCurrentDirectory(new File(utils.Config.nullToEmpty(new File(utils.Config.strRecFilePath).getParent())));
+            fc.setSelectedFile(new File(removeExtension(getNextFileName(utils.Config.strRecFilePath, "rec01"))));
+            fc.resetChoosableFileFilters();
+            fc.setAcceptAllFileFilterUsed(true);
+            fc.setFileFilter(new FileNameExtensionFilter("IQ151 recordings", "iqr"));
+            int val = fc.showSaveDialog(this);
+
+            if (val == JFileChooser.APPROVE_OPTION) {
+                try {
+                    String strRec = fc.getSelectedFile().getCanonicalPath();
+                    if (!getExtension(strRec).equalsIgnoreCase("iqr")) {
+                        strRec += ".iqr";
+                    }
+                    if (m.startRecording(strRec)) {
+                        utils.Config.strRecFilePath = strRec;
+                        utils.Config.SaveConfig();
+                        jRecord.setText("Stop recording");
+                    } else {
+                        JOptionPane.showMessageDialog(this, m.getLastRecordingError(),
+                                "Záznam", JOptionPane.ERROR_MESSAGE);
+                    }
+                } catch (IOException ex) {
+                    Logger.getLogger(JIQ151.class.getName()).log(Level.SEVERE, null, ex);
+                }
+            }
+        }
+
+        if (!pau) {
+            m.startEmulation();
+        }
+    }
+
+    /** Vrati stroj i zaznam o zadany pocet sekund.
+     *  @param resume true = emulace pak bezi dal (pokud bezela), false = zustane pozastavena */
+    private void rewindRecording(int seconds, boolean resume) {
+        if (!m.isRecording()) {
+            return;
+        }
+        // behem odpoctu se stroj tvari jako bezici (uzivatel ho po odpoctu ceka)
+        boolean pau = m.isPaused() && countdownTimer == null;
+        cancelCountdown();
+        boolean ok = m.rewindRecording(seconds);
+        if (ok && resume && !pau) {
+            startCountdown();
+        }
+        if (!ok) {
+            JOptionPane.showMessageDialog(this, m.getLastRecordingError(),
+                    "Rewind", JOptionPane.ERROR_MESSAGE);
+            jRecord.setText(m.isRecording() ? "Stop recording" : "Start recording...");
+        }
+    }
+
+    // ---- odpocet 3-2-1 po rewindu zkratkou -----------------------------------
+
+    private static final int COUNTDOWN_SECONDS = 3;
+    private javax.swing.Timer countdownTimer = null;
+
+    /** Prekryje obrazovku odpoctem a po jeho konci spusti emulaci. Odpocet se zrusi, kdyz uzivatel
+     *  stroj sam spusti nebo zastavi zaznam. */
+    private void startCountdown() {
+        cancelCountdown();
+        final long deadline = System.currentTimeMillis() + COUNTDOWN_SECONDS * 1000L;
+        scr.setOverlay(String.valueOf(COUNTDOWN_SECONDS));
+        countdownTimer = new javax.swing.Timer(100, new ActionListener() {
+            private int shown = COUNTDOWN_SECONDS;
+
+            @Override
+            public void actionPerformed(ActionEvent evt) {
+                if (!m.isPaused() || !m.isRecording()) {
+                    cancelCountdown();              // uzivatel stroj spustil nebo zaznam skoncil
+                    return;
+                }
+                long left = deadline - System.currentTimeMillis();
+                if (left <= 0) {
+                    cancelCountdown();
+                    m.startEmulation();
+                    return;
+                }
+                int sec = (int) ((left + 999) / 1000);
+                if (sec != shown) {
+                    shown = sec;
+                    scr.setOverlay(String.valueOf(sec));
+                }
+            }
+        });
+        countdownTimer.start();
+    }
+
+    private void cancelCountdown() {
+        if (countdownTimer != null) {
+            countdownTimer.stop();
+            countdownTimer = null;
+        }
+        scr.setOverlay(null);
+    }
+
+    private void jRewindMoreActionPerformed(java.awt.event.ActionEvent evt) {
+        if (!m.isRecording()) {
+            return;
+        }
+        boolean pau = m.isPaused() && countdownTimer == null;
+        cancelCountdown();
+        m.stopEmulation();                  // behem vyberu cas neuplyva
+        int avail = m.getRewindAvailableSeconds();
+        Integer[] choices = {5, 10, 30, 60, 120, 300};
+        Object sel = JOptionPane.showInputDialog(this,
+                "O kolik sekund vrátit (k dispozici asi " + avail + " s)?",
+                "Rewind recording", JOptionPane.QUESTION_MESSAGE, null, choices, choices[1]);
+        if (sel != null) {
+            rewindRecording((Integer) sel, false);     // emulace zustane pozastavena
+        } else if (!pau) {
+            m.startEmulation();
+        }
+    }
+
+    private void jPlayActionPerformed(java.awt.event.ActionEvent evt) {
+        if (m.isPlaying()) {
+            m.stopPlayback();
+            return;
+        }
+        boolean pau = m.isPaused();
+        m.stopEmulation();
+        fc.setDialogTitle("Play recording");
+        utils.Config.LoadConfig();
+        fc.setCurrentDirectory(new File(utils.Config.nullToEmpty(new File(utils.Config.strRecFilePath).getParent())));
+        fc.setSelectedFile(new File(utils.Config.strRecFilePath));
+        fc.resetChoosableFileFilters();
+        fc.setAcceptAllFileFilterUsed(true);
+        fc.setFileFilter(new FileNameExtensionFilter("IQ151 recordings", "iqr"));
+        boolean started = false;
+        if (fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            try {
+                String strRec = fc.getSelectedFile().getCanonicalPath();
+                started = m.startPlayback(strRec);
+                if (started) {
+                    utils.Config.strRecFilePath = strRec;
+                    utils.Config.SaveConfig();
+                } else {
+                    JOptionPane.showMessageDialog(this, m.getLastPlaybackError(),
+                            "Přehrávání", JOptionPane.ERROR_MESSAGE);
+                }
+            } catch (IOException ex) {
+                Logger.getLogger(JIQ151.class.getName()).log(Level.SEVERE, null, ex);
+            }
+        }
+        if (!started && !pau) {
             m.startEmulation();
         }
     }
@@ -1205,6 +1433,7 @@ public class JIQ151 extends javax.swing.JFrame {
 
         // Alt+PgUp / Alt+PgDown / Alt+Home - zmena rychlosti; klavesy se nepredavaji emulovanemu stroji
         final java.util.Set<Integer> consumed = new java.util.HashSet<Integer>();
+        final long[] lastRewindKey = {0};
         java.awt.KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher(new java.awt.KeyEventDispatcher() {
             @Override
             public boolean dispatchKeyEvent(java.awt.event.KeyEvent e) {
@@ -1212,6 +1441,18 @@ public class JIQ151 extends javax.swing.JFrame {
                     return false;
                 }
                 int kc = e.getKeyCode();
+                // Ctrl+Backspace - rewind zaznamu o 5 s; resi se zde a ne jen akceleratorem polozky menu,
+                // protoze ten nekdy neodpovida, dokud se menu neotevre
+                if (e.getID() == java.awt.event.KeyEvent.KEY_PRESSED && e.isControlDown() && !e.isAltDown()
+                        && kc == java.awt.event.KeyEvent.VK_BACK_SPACE && m.isRecording()) {
+                    consumed.add(kc);
+                    long now = System.currentTimeMillis();
+                    if (now - lastRewindKey[0] > 700) {         // drzena klavesa neopakuje rewind
+                        lastRewindKey[0] = now;
+                        rewindRecording(5, true);
+                    }
+                    return true;
+                }
                 if (e.getID() == java.awt.event.KeyEvent.KEY_PRESSED && e.isAltDown()
                         && (kc == java.awt.event.KeyEvent.VK_PAGE_UP
                         || kc == java.awt.event.KeyEvent.VK_PAGE_DOWN
@@ -1244,6 +1485,16 @@ public class JIQ151 extends javax.swing.JFrame {
             }
         }
         return 1;
+    }
+
+    /** Rychlost emulace 1x (stroj i menu); vola se po skonceni prehravani zaznamu. */
+    public void setNormalSpeed() {
+        for (int i = 0; i < SPEED_STEPS.length; i++) {
+            if (SPEED_STEPS[i] == 2) {
+                applySpeedIndex(i);
+                return;
+            }
+        }
     }
 
     private void applySpeedIndex(int idx) {
@@ -1371,6 +1622,22 @@ public class JIQ151 extends javax.swing.JFrame {
                     utils.Config.bFlop2Inserted = true;
                     utils.Config.bFlop2RW = false;
                     floppyUpdate();
+                    i++;
+                    break;
+                case "--play":
+                    if (!m.startPlayback(val)) {
+                        JOptionPane.showMessageDialog(this, m.getLastPlaybackError(),
+                                "Přehrávání", JOptionPane.ERROR_MESSAGE);
+                    }
+                    i++;
+                    break;
+                case "--record":
+                    if (m.startRecording(val)) {
+                        jRecord.setText("Stop recording");
+                    } else {
+                        JOptionPane.showMessageDialog(this, m.getLastRecordingError(),
+                                "Záznam", JOptionPane.ERROR_MESSAGE);
+                    }
                     i++;
                     break;
             }

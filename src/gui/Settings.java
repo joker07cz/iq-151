@@ -642,8 +642,7 @@ public class Settings extends javax.swing.JDialog {
     }//GEN-LAST:event_bSDROMItemStateChanged
 
     private void bAudioItemStateChanged(java.awt.event.ItemEvent evt) {//GEN-FIRST:event_bAudioItemStateChanged
-        cf.audio=bAudio.isSelected();
-        ResetNeeded = true;
+        cf.audio=bAudio.isSelected();     // zvuk nemeni stav stroje, Reset neni potreba
     }//GEN-LAST:event_bAudioItemStateChanged
 
     private void jAutorunSDActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jAutorunSDActionPerformed
